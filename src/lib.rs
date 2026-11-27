@@ -26,7 +26,7 @@
     reason = "Ignored warnings"
 )]
 
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 
 use crate::{
     error::ThothResult, grapheme::grapheme_segmentation_utf8_stream, table::table,
@@ -62,7 +62,7 @@ pub mod utilities {
 ///
 /// `Thoth` is also limited to a single thread and uses a double pass parsing algorithm.
 pub struct Thoth {
-    pub(crate) table: BTreeMap<u32, Value>,
+    pub(crate) table: HashMap<u32, Value>,
 }
 
 impl Thoth {
@@ -72,7 +72,7 @@ impl Thoth {
     /// Returns a `ThothError` if parsing/initialization fails.
     #[inline]
     pub fn new() -> ThothResult<Thoth> {
-        let table: BTreeMap<u32, Value> = table()?;
+        let table: HashMap<u32, Value> = table()?;
         Ok(Thoth { table })
     }
     /// Grapheme segmentation of a string into a vector of strings using this instance.

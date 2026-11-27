@@ -4,18 +4,18 @@
 //! Also, its in its own file to help rustc a bit, see `include!` docs
 use crate::{error::ThothError, utilities::Value};
 use nemesis::NemesisError;
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 
 use crate::error::ThothResult;
 
-pub fn table() -> ThothResult<BTreeMap<u32, Value>> {
+pub fn table() -> ThothResult<HashMap<u32, Value>> {
     parse_break_property_table(include_str!("grapheme_break_property.txt"))
 }
 
 fn parse_break_property_table(
     unicode17_break_property_table: &str,
-) -> ThothResult<BTreeMap<u32, Value>> {
-    let mut output: BTreeMap<u32, Value> = BTreeMap::new();
+) -> ThothResult<HashMap<u32, Value>> {
+    let mut output: HashMap<u32, Value> = HashMap::new();
     for line in unicode17_break_property_table.lines() {
         if !line.starts_with('#') && !line.is_empty() {
             if let Some((bytes, value)) = line.split_once(';') {

@@ -1,11 +1,11 @@
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 
 use crate::value::Value;
 
 /// Grapheme segmentation of a UTF-8 stream using Unicode 17.0.0 boundary rules.
 pub fn grapheme_segmentation_utf8_stream(
     input: Vec<(u32, &[u8])>,
-    table: &BTreeMap<u32, Value>,
+    table: &HashMap<u32, Value>,
 ) -> Vec<String> {
     if input.is_empty() {
         return Vec::new();
@@ -25,7 +25,7 @@ pub fn grapheme_segmentation_utf8_stream(
     output
 }
 
-fn insert_break(current: (u32, &[u8]), next: (u32, &[u8]), table: &BTreeMap<u32, Value>) -> bool {
+fn insert_break(current: (u32, &[u8]), next: (u32, &[u8]), table: &HashMap<u32, Value>) -> bool {
     let current_val = table.get(&current.0);
     let next_val = table.get(&next.0);
 
@@ -83,4 +83,3 @@ fn insert_break(current: (u32, &[u8]), next: (u32, &[u8]), table: &BTreeMap<u32,
     // GB999: Otherwise, break.
     true
 }
-
