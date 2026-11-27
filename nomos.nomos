@@ -1,7 +1,18 @@
 - [ ] Add emoji support :: 
-* Easiest way would be to apply these rules: https://www.unicode.org/reports/tr51/#EBNF_and_Regex* Check against https://unicode.org/emoji/charts/full-emoji-list.html* Probably better to construct my own from: https://www.unicode.org/reports/tr51/#emoji_data
+	* Easiest way would be to apply these rules: https://www.unicode.org/reports/tr51/#EBNF_and_Regex
+	* Check against https://unicode.org/emoji/charts/full-emoji-list.html
+	* Probably better to construct my own from: https://www.unicode.org/reports/tr51/#emoji_data
 - [ ] Add support for `GB9c` :: Do not break within certain combinations with Indic_Conjunct_Break (InCB)=Linker.
 - [ ] Rework parser :: From the current double pass to a single pass.
 - [ ] Rework return value :: To a vec of small strings dep=software_ideas:"Small String"
 - [ ] (1) Failing Segmentation :: added test to segment (\` + m) [cant write it as nomos will crash because it depends on thoth]; returns len == 3 instead of 1
 - [ ] (1) Horrible Performance :: While refactoring Ilmarinen, switching from `UnicodeSegmentation` to `Thoth` lead to a slowdown of 13x => 10s -> 130s
+	- [ ] Make tables static :: Right now the table HashMap is constructed during runtime always.
+		* const gets inlined at every use site (LLVM often merges identical constants, but doesn't guarantee it), and putting an array field inside struct Thoth would copy the array per instance.
+		* A module-level static TABLE: &[(u32, u32, Value)] = &[...]; lives once in your binary's read-only .rodata segment (zero heap allocation, zero startup cost, shared by the entire process).
+		* Then pub struct Thoth; becomes a zero-sized type (0 bytes, Copy, Send + Sync)—or thoth::segment(&str) doesn't even need a struct instance! Creating 1 or 10,000 Thoth values uses 0 bytes of RAM.
+		* Huge bonus for GraphemeBreakProperty.txt — store sorted ranges, not individual code points:
+		* Most Unicode properties in GraphemeBreakProperty.txt are contiguous ranges (1100..=115F ; L, AC00..=D7A3 ; LVT, etc.).
+		* A sorted static RANGES: &[(u32, u32, Value)] only has ~1,500–2,000 entries (~20 KB in .rodata, vs. megabytes for a per-codepoint HashMap).
+		* Lookup is RANGES.binary_search_by(...) (~11 comparisons, L1-cache friendly, nanoseconds), and you can fast-path ASCII (cp < 128) with a tiny [Value; 128] array.
+		* A tiny generator script (or build.rs) can emit the sorted static table directly from GraphemeBreakProperty.txt with zero external dependencies.
